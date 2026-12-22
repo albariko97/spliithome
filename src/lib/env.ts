@@ -236,7 +236,18 @@ const envSchema = z
     }
   })
 
-export const env = envSchema.parse(process.env)
+export const env = envSchema.parse({
+  ...process.env,
+  // DATABASE_URL and DATABASE_URL_UNPOOLED, the names Neon sets, are accepted
+  // too. Keep in step with prisma.config.ts and src/lib/prisma.ts.
+  POSTGRES_PRISMA_URL:
+    process.env.POSTGRES_PRISMA_URL || process.env.DATABASE_URL,
+  POSTGRES_URL_NON_POOLING:
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.DATABASE_URL,
+})
 
 // The base URL to use everywhere: the runtime override when set, otherwise the
 // value baked in at build time.

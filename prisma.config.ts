@@ -17,9 +17,13 @@ export default defineConfig({
   datasource: {
     // Migrate / introspection use a direct (non-pooled) connection. Fall back to
     // the pooled URL when a dedicated direct URL is not configured.
+    // DATABASE_URL and DATABASE_URL_UNPOOLED are the names Neon sets. `||`
+    // rather than `??`, so that a blank variable counts as unset.
     url:
-      process.env.POSTGRES_URL_NON_POOLING ??
-      process.env.POSTGRES_PRISMA_URL ??
+      process.env.POSTGRES_URL_NON_POOLING ||
+      process.env.DATABASE_URL_UNPOOLED ||
+      process.env.POSTGRES_PRISMA_URL ||
+      process.env.DATABASE_URL ||
       '',
   },
 })

@@ -22,6 +22,34 @@ function loadEnv(vars: Record<string, string>) {
   }
 }
 
+describe('database URL', () => {
+  const unset = {
+    POSTGRES_PRISMA_URL: '',
+    POSTGRES_URL_NON_POOLING: '',
+    DATABASE_URL: '',
+    DATABASE_URL_UNPOOLED: '',
+  }
+
+  it('falls back to DATABASE_URL', () => {
+    const env = loadEnv({ ...unset, DATABASE_URL: 'postgresql://neon/pooled' })
+    expect(env.POSTGRES_PRISMA_URL).toBe('postgresql://neon/pooled')
+    expect(env.POSTGRES_URL_NON_POOLING).toBe('postgresql://neon/pooled')
+  })
+
+  it('prefers DATABASE_URL_UNPOOLED for the direct connection', () => {
+    const env = loadEnv({
+      ...unset,
+      DATABASE_URL: 'postgresql://neon/pooled',
+      DATABASE_URL_UNPOOLED: 'postgresql://neon/direct',
+    })
+    expect(env.POSTGRES_URL_NON_POOLING).toBe('postgresql://neon/direct')
+  })
+
+  it('requires one of them', () => {
+    expect(() => loadEnv(unset)).toThrow()
+  })
+})
+
 describe('ANALYTICS_PROVIDER', () => {
   it('is disabled when unset or blank', () => {
     expect(loadEnv({}).ANALYTICS_PROVIDER).toEqual([])
